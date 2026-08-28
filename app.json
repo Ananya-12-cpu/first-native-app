@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ny-first-native-app",
-    "slug": "ny-first-native-app",
+    "name": "first-native-app",
+    "slug": "first-native-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "nyfirstnativeapp",
+    "scheme": "firstnativeapp",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
