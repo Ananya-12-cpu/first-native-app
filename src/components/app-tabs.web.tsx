@@ -6,29 +6,47 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
+import type { Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
 
-import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useCart } from '@/context/cart-context';
+
+const TAB_ICONS = {
+  home: { ios: 'house', android: 'home', web: 'home' },
+  cart: { ios: 'cart', android: 'shopping_cart', web: 'shopping_cart' },
+  orders: { ios: 'shippingbox', android: 'local_shipping', web: 'local_shipping' },
+  account: { ios: 'person.crop.circle', android: 'person', web: 'person' },
+} as const;
 
 export default function AppTabs() {
+  const { totalItems } = useCart();
+
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+          {/* href="/" is required here: any other form of the root path makes
+              expo-router/ui's Tabs lose track of the initial route. The generated
+              route types don't recognize it, hence the cast. */}
+          <TabTrigger name="home" href={'/' as Href} asChild>
+            <TabButton icon="home">Shop</TabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger name="cart" href="/cart" asChild>
+            <TabButton icon="cart" badge={totalItems}>
+              Cart
+            </TabButton>
           </TabTrigger>
-          <TabTrigger name="about" href="/about" asChild>
-            <TabButton>About</TabButton>
+          <TabTrigger name="orders" href="/orders" asChild>
+            <TabButton icon="orders">Orders</TabButton>
+          </TabTrigger>
+          <TabTrigger name="account" href="/account" asChild>
+            <TabButton icon="account">Account</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -36,43 +54,51 @@ export default function AppTabs() {
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+type TabButtonProps = TabTriggerSlotProps & {
+  icon: keyof typeof TAB_ICONS;
+  badge?: number;
+};
+
+export function TabButton({ children, isFocused, icon, badge, ...props }: TabButtonProps) {
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
         style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
+        <View style={styles.tabButtonRow}>
+          <SymbolView
+            tintColor={isFocused ? colors.text : colors.textSecondary}
+            name={TAB_ICONS[icon]}
+            size={14}
+          />
+          <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+            {children}
+          </ThemedText>
+          {!!badge && (
+            <View style={[styles.badge, { backgroundColor: colors.tint }]}>
+              <ThemedText type="small" style={[styles.badgeText, { color: colors.tintText }]}>
+                {badge}
+              </ThemedText>
+            </View>
+          )}
+        </View>
       </ThemedView>
     </Pressable>
   );
 }
 
 export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
-
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
         <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
+          Storefront
         </ThemedText>
 
         {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
       </ThemedView>
     </View>
   );
@@ -108,11 +134,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
   },
-  externalPressable: {
+  tabButtonRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
     gap: Spacing.one,
-    marginLeft: Spacing.three,
+  },
+  badge: {
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontSize: 10,
+    lineHeight: 12,
   },
 });
