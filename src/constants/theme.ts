@@ -19,6 +19,7 @@ export const Colors = {
     danger: '#e5484d',
     border: '#E0E1E6',
     success: '#2f9e44',
+    teal: '#0f9488',
   },
   dark: {
     text: '#ffffff',
@@ -31,6 +32,7 @@ export const Colors = {
     danger: '#ff6b6f',
     border: '#2E3135',
     success: '#51cf66',
+    teal: '#2dd4bf',
   },
 } as const;
 

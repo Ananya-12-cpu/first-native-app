@@ -44,7 +44,7 @@ export default function ProductDetailScreen() {
     <PrimaryButton
       label="Go to cart"
       onPress={() => router.push("/cart")}
-      style={{ borderColor: theme.success }}
+      style={{ borderColor: theme.teal }}
     />
   ) : (
     <PrimaryButton
@@ -54,7 +54,7 @@ export default function ProductDetailScreen() {
         addToCart(product, quantity);
         setAdded(true);
       }}
-      style={{ borderColor: theme.success }}
+      style={{ borderColor: theme.teal }}
     />
   );
 
