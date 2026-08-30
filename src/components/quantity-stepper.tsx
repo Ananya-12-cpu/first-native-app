@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type QuantityStepperProps = {
   quantity: number;
@@ -11,13 +12,17 @@ type QuantityStepperProps = {
 };
 
 export function QuantityStepper({ quantity, onDecrease, onIncrease }: QuantityStepperProps) {
+  const theme = useTheme();
+
   return (
     <View style={styles.row}>
       <Pressable
         onPress={onDecrease}
         hitSlop={8}
         style={({ pressed }) => pressed && styles.pressed}>
-        <ThemedView type="backgroundElement" style={styles.stepButton}>
+        <ThemedView
+          type="backgroundElement"
+          style={[styles.stepButton, { borderColor: theme.success }]}>
           <ThemedText type="smallBold">−</ThemedText>
         </ThemedView>
       </Pressable>
@@ -28,7 +33,9 @@ export function QuantityStepper({ quantity, onDecrease, onIncrease }: QuantitySt
         onPress={onIncrease}
         hitSlop={8}
         style={({ pressed }) => pressed && styles.pressed}>
-        <ThemedView type="backgroundElement" style={styles.stepButton}>
+        <ThemedView
+          type="backgroundElement"
+          style={[styles.stepButton, { borderColor: theme.success }]}>
           <ThemedText type="smallBold">+</ThemedText>
         </ThemedView>
       </Pressable>
@@ -46,6 +53,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: Spacing.two,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

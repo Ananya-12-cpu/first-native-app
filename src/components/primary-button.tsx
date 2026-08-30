@@ -35,8 +35,8 @@ export function PrimaryButton({
       style={({ pressed }) => [
         styles.button,
         variant === 'filled'
-          ? { backgroundColor: theme.tint }
-          : { backgroundColor: 'transparent', borderWidth: 1, borderColor: theme.tint },
+          ? { backgroundColor: theme.tint, borderWidth: 1, borderColor: theme.success }
+          : { backgroundColor: 'transparent', borderWidth: 1, borderColor: theme.success },
         (pressed || isDisabled) && styles.pressed,
         style,
       ]}
