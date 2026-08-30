@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { FlatList, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProductCard } from '@/components/product-card';
@@ -8,10 +8,10 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useCart } from '@/context/cart-context';
 import { products } from '@/data/products';
+import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
 import type { Product } from '@/types/shop';
 
-const CARD_MIN_WIDTH = 150;
 const GRID_MAX_WIDTH = 1200;
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -26,18 +26,45 @@ export default function HomeScreen() {
   const safeAreaInsets = useSafeAreaInsets();
   const theme = useTheme();
   const { addToCart } = useCart();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width, isMobile, isTablet, isDesktop } = useResponsive();
 
   const topInset = Platform.select({ web: Spacing.six }) ?? safeAreaInsets.top;
   const bottomInset = safeAreaInsets.bottom + BottomTabInset + Spacing.three;
 
-  const contentWidth = Math.min(windowWidth, GRID_MAX_WIDTH) - Spacing.three * 2;
-  const numColumns = Math.max(
-    2,
-    Math.floor((contentWidth + Spacing.three) / (CARD_MIN_WIDTH + Spacing.three)),
-  );
+  const contentWidth = Math.min(width, GRID_MAX_WIDTH) - Spacing.three * 2;
+  const numColumns = isDesktop ? 4 : isTablet ? 3 : 1;
   const cardWidth = (contentWidth - Spacing.three * (numColumns - 1)) / numColumns;
   const rows = useMemo(() => chunk(products, numColumns), [numColumns]);
+
+  const header = (
+    <ThemedView style={styles.header}>
+      <ThemedText type="title" style={styles.title}>
+        Shop
+      </ThemedText>
+      <ThemedText themeColor="textSecondary">
+        Fresh picks across electronics, apparel, and home goods.
+      </ThemedText>
+    </ThemedView>
+  );
+
+  if (isMobile) {
+    return (
+      <FlatList
+        style={[styles.list, { backgroundColor: theme.background }]}
+        removeClippedSubviews={false}
+        data={products}
+        keyExtractor={(product) => product.id}
+        contentContainerStyle={[
+          styles.mobileContentContainer,
+          { paddingTop: topInset, paddingBottom: bottomInset },
+        ]}
+        ListHeaderComponent={header}
+        renderItem={({ item: product }: { item: Product }) => (
+          <ProductCard product={product} onAddToCart={addToCart} width={contentWidth} />
+        )}
+      />
+    );
+  }
 
   return (
     <FlatList
@@ -49,16 +76,7 @@ export default function HomeScreen() {
         styles.contentContainer,
         { paddingTop: topInset, paddingBottom: bottomInset },
       ]}
-      ListHeaderComponent={
-        <ThemedView style={styles.header}>
-          <ThemedText type="title" style={styles.title}>
-            Shop
-          </ThemedText>
-          <ThemedText themeColor="textSecondary">
-            Fresh picks across electronics, apparel, and home goods.
-          </ThemedText>
-        </ThemedView>
-      }
+      ListHeaderComponent={header}
       renderItem={({ item: row }: { item: Product[] }) => (
         <View style={styles.row}>
           {row.map((product) => (
@@ -84,6 +102,11 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
     maxWidth: GRID_MAX_WIDTH,
     alignSelf: 'center',
+    width: '100%',
+  },
+  mobileContentContainer: {
+    paddingHorizontal: Spacing.three,
+    gap: Spacing.three,
     width: '100%',
   },
   header: {
