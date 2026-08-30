@@ -9,7 +9,7 @@ import { PrimaryButton } from "@/components/primary-button";
 import { QuantityStepper } from "@/components/quantity-stepper";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { MaxContentWidth, Spacing } from "@/constants/theme";
+import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useCart } from "@/context/cart-context";
 import { getProductById } from "@/data/products";
 import { useResponsive } from "@/hooks/use-responsive";
@@ -69,8 +69,9 @@ export default function ProductDetailScreen() {
           { maxWidth: isDesktop ? DESKTOP_MAX_WIDTH : MaxContentWidth },
           isTablet && styles.contentContainerTablet,
           isDesktop && styles.contentContainerDesktop,
-          { paddingBottom: safeAreaInsets.bottom + Spacing.five },
+          { paddingBottom: safeAreaInsets.bottom  },
         ]}
+        // + BottomTabInset + Spacing.five
       >
         <ThemedView
           type="backgroundElement"
@@ -133,9 +134,10 @@ export default function ProductDetailScreen() {
             styles.footer,
             {
               borderTopColor: theme.border,
-              paddingBottom: safeAreaInsets.bottom + Spacing.three,
+              
             },
           ]}
+          // paddingBottom: safeAreaInsets.bottom + BottomTabInset  + Spacing.three
         >
           <View style={styles.footerPrice}>
             <ThemedText type="small" themeColor="textSecondary">

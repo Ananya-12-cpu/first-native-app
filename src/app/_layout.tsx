@@ -19,7 +19,6 @@ export default function RootLayout() {
             <AnimatedSplashOverlay />
             <Stack>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="product/[id]" />
               <Stack.Screen name="login" options={{ presentation: 'modal', title: 'Log in' }} />
               <Stack.Screen name="signup" options={{ presentation: 'modal', title: 'Sign up' }} />
             </Stack>
